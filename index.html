@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}.b{display:block;width:100%;min
 .b small{display:block;color:var(--mu)}.p{background:var(--ac);color:var(--on);border-color:var(--ac);text-align:center;font-weight:600}.l{border:0;background:none;color:var(--ac);text-align:center;text-decoration:underline}
 .b:disabled{cursor:default;opacity:1}.two{display:flex;gap:8px}.two .b{text-align:center}.certa{background:var(--okb);border:2px solid var(--ok)}.errada{background:var(--erb);border:2px solid var(--er)}.sel{border:2px solid var(--ac)}
 .ok{color:var(--ok)}.er{color:var(--er)}nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--li);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;max-width:170px;min-height:58px;border:0;background:none;color:var(--mu);font-size:.9em}nav .on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
+nav[hidden]{display:none}nav button{flex:1;max-width:170px;min-height:58px;border:0;background:none;color:var(--mu);font-size:.9em}nav .on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 textarea{width:100%;min-height:120px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li);border-radius:10px;padding:10px}
 label.ck{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--li)}label.ck input{width:24px;height:24px;flex:none;margin:0}
@@ -44,7 +44,7 @@ function tela(v,x){clearInterval(tick);$("a").innerHTML=V[v](x);$("n").hidden=v=
   const ab=[["hoje","Hoje"],["temas","Temas"],["erros","Erros"],["simulado","Simulado"]],at={dia:"hoje",dias:"hoje",aula:"temas",resultado:"simulado"}[v]||v,n=vencidas().length;
   $("n").innerHTML=ab.map(([k,t])=>`<button data-ir="${k}" class="${k===at?"on":""}" ${k===at?'aria-current="page"':""}>${t}${k==="erros"&&n?` (${n})`:""}</button>`).join("");scrollTo(0,0);if(v==="sim")relogio()}
 const btn=(t,ds,c="")=>`<button class="b ${c}" ${ds}>${t}</button>`;
-function cartaoDia(d){const hj=iso();let s=`<div class="card"><p>${h(d.t.replace(/§(\d+)/g,"tema $1"))}</p>`+(d.min?`<p class="mu">Cerca de ${d.min} minutos</p>`:"")+`</div>`;
+function cartaoDia(d){const hj=iso();let s=`<div class="card"><p>${h(d.t.replace(/(§\d+)\*\* /g,"$1:** ").replace(/§(\d+)/g,"tema $1"))}</p>`+(d.min?`<p class="mu">Cerca de ${d.min} minutos</p>`:"")+`</div>`;
   if(d.aq)s+=`<h2>1. Aquecimento (10 min)</h2><p>Escreva de memória as tabelas de: <b>${h(d.aq.replace(/§(\d+)/g,"tema $1"))}</b>. Depois confira em Temas.</p>`;
   if(d.b.length)s+=`<h2>${d.v===1?"Estudar":"Responder de memória e só depois conferir"}</h2>`+d.b.map(k=>{const t=T[k],n=doTema(t).length,f=doTema(t).filter(i=>S.r[i]).length;
     return btn(h(t.t)+`<small>${k==="V"?"Lista para reler":n?`${f} de ${n} questões respondidas`:"Resumo pronto; questões em breve"}</small>`,`data-ir="aula" data-x="${k}"`)}).join("");
@@ -59,7 +59,7 @@ hoje(){const hj=iso(),d=D.dias.find(x=>x.d===hj),fim=D.dias[D.dias.length-1].d,f
   if(v)s+=btn(`Revisar ${v} ${v>1?"questões que voltaram":"questão que voltou"} hoje`,'data-ac="rev"');
   s+=d?cartaoDia(d):`<div class="card">Não há tarefa para hoje no cronograma.</div>`;
   return s+btn(`Ver cronograma completo${at?`<small>${at} ${at>1?"dias anteriores":"dia anterior"} sem marcar</small>`:""}`,'data-ir="dias"')},
-dias(){const hj=iso();return`<h1>Cronograma</h1>`+D.dias.map(d=>btn(`${S.dias[d.d]?"✓ ":""}${h(ddmm(d.d))}${d.d===hj?" (hoje)":""}<small>${h(d.t.replace(/§(\d+)/g,"tema $1"))}</small>`,`data-ir="dia" data-x="${d.d}"`,d.d===hj?"sel":"")).join("")},
+dias(){const hj=iso();return`<h1>Cronograma</h1>`+D.dias.map(d=>btn(`${S.dias[d.d]?"✓ ":""}${h(ddmm(d.d))}${d.d===hj?" (hoje)":""}<small>${h(d.t.replace(/(§\d+)\*\* /g,"$1:** ").replace(/§(\d+)/g,"tema $1"))}</small>`,`data-ir="dia" data-x="${d.d}"`,d.d===hj?"sel":"")).join("")},
 dia(x){const d=D.dias.find(y=>y.d===x);return`<h1>${h(ddmm(x))}</h1>`+cartaoDia(d)},
 temas(){return`<h1>Temas</h1>`+D.temas.map(t=>{const n=doTema(t),f=n.filter(i=>S.r[i]),a=f.filter(i=>S.r[i].ok).length;return btn(`${/\d/.test(t.id)?t.id.replace(/[ab]/,"")+". ":""}${h(t.t)}<small>${n.length?`${f.length} de ${n.length} respondidas${f.length?`, ${a} certas na última vez`:""}`:"Resumo"}</small>`,`data-ir="aula" data-x="${t.id}"`)}).join("")},
 aula(k){const t=T[k],n=t.q.length,m=t.d.length;return`<h1>${h(t.t)}</h1><div class="aula">${t.e?`<h2>Entenda a lógica</h2>${t.e}<h2>O que decorar</h2>`:""}${t.r}</div>`+
@@ -67,7 +67,7 @@ aula(k){const t=T[k],n=t.q.length,m=t.d.length;return`<h1>${h(t.t)}</h1><div cla
 erros(){const v=vencidas(),f=fila();return`<h1>Meus erros</h1><p class="mu">O que você erra volta no dia seguinte, depois em 3 e em 7 dias. Acertando as três vezes, sai da lista.</p>`+
   (v.length?btn(`Revisar as ${v.length} de hoje`,'data-ac="rev"',"p"):`<div class="card">Nada para revisar hoje.</div>`)+(f.length>v.length?btn(`Treinar todas as ${f.length} agora`,'data-ac="todas"'):"")+
   (f.length?btn("Enviar lista dos meus erros",'data-ac="env"')+`<div id="env"></div><h2>Na lista</h2>`+f.map(i=>`<div class="card"><p>${h(Q[i].q)}</p><p class="mu">${h(T[Q[i].t].t)} · volta em ${new Date(S.r[i].due).toLocaleDateString("pt-BR")}</p></div>`).join(""):"")},
-simulado(){let s=`<h1>Simulado</h1><p>60 minutos no relógio, com 15 objetivas e 3 dissertativas dos temas que já passaram no cronograma. A correção aparece só no fim.</p><p class="mu">A quantidade real de questões da prova não foi divulgada; esta é uma aproximação.</p>`;
+simulado(){let s=`<h1>Simulado</h1><p>60 minutos no relógio, com até 15 objetivas e 3 dissertativas dos temas que já passaram no cronograma. A correção aparece só no fim.</p><p class="mu">A quantidade real de questões da prova não foi divulgada; esta é uma aproximação.</p>`;
   s+=S.sim?btn("Continuar simulado em andamento",'data-ir="sim"',"p"):btn("Começar simulado",'data-ac="simi"',"p");
   if(S.sims.length)s+=`<h2>Anteriores</h2>`+S.sims.slice().reverse().map(x=>`<div class="card">${new Date(x.ts).toLocaleDateString("pt-BR")}: <b>${x.a} de ${x.n}</b> objetivas${x.dt!=null?`, <b>${x.dt}%</b> das dissertativas`:""}</div>`).join("");return s},
 sim(){const m=S.sim;if(!m)return V.simulado();const i=m.i,q=Q[m.ids[i]],u=i===m.ids.length-1,resp=m.ids.filter(k=>m.r[k]!=null&&m.r[k]!=="").length;
@@ -117,5 +117,5 @@ async function abrir(k){let buf;try{const r=await fetch("d.bin");if(!r.ok)throw 
   gravar("estudo.k",k);D.temas.forEach(t=>{T[t.id]=t;[...t.q,...t.d].forEach(q=>{q.t=t.id;Q[q.id]=q})});
   if(S.sim&&S.sim.ids.some(i=>!Q[i]))S.sim=null;history.replaceState({v:"hoje"},"",location.pathname);tela("hoje")}
 {const m=location.hash.match(/k=([\w-]{22})/),k=m?m[1]:ler("estudo.k");k?abrir(k):pede("O conteúdo só abre com o link inteiro que você recebeu.")}
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");navigator.storage?.persist?.();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.storage?.persist?.();
 </script></body></html>
