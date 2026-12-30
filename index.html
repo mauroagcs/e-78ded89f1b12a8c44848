@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b4f6c"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<title>Estudo</title>
+<style>
+:root{--bg:#f6f8f9;--fg:#1b2226;--mu:#56646c;--card:#fff;--li:#d5dfe4;--ac:#0b4f6c;--on:#fff;--ok:#17703f;--okb:#e2f3e8;--er:#ae2318;--erb:#fbe7e4}
+@media(prefers-color-scheme:dark){:root{--bg:#111618;--fg:#e8edef;--mu:#9fb0b8;--card:#1a2124;--li:#334047;--ac:#7cc6e4;--on:#06222f;--ok:#74d49a;--okb:#173224;--er:#ff9a8f;--erb:#3a1d1a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:680px;margin:0 auto;padding:16px 16px 96px}h1{font-size:1.35em;line-height:1.25;margin:.3em 0}h2{font-size:1.08em;margin:1.5em 0 .4em;color:var(--ac)}p{margin:.6em 0}
+.mu{color:var(--mu);font-size:.88em}.card{background:var(--card);border:1px solid var(--li);border-radius:12px;padding:14px 16px;margin:12px 0}
+button{font:inherit;color:inherit;cursor:pointer}.b{display:block;width:100%;min-height:50px;padding:11px 14px;margin:8px 0;border-radius:10px;border:1px solid var(--li);background:var(--card);text-align:left}
+.b small{display:block;color:var(--mu)}.p{background:var(--ac);color:var(--on);border-color:var(--ac);text-align:center;font-weight:600}.l{border:0;background:none;color:var(--ac);text-align:center;text-decoration:underline}
+.b:disabled{cursor:default;opacity:1}.two{display:flex;gap:8px}.two .b{text-align:center}.certa{background:var(--okb);border:2px solid var(--ok)}.errada{background:var(--erb);border:2px solid var(--er)}.sel{border:2px solid var(--ac)}
+.ok{color:var(--ok)}.er{color:var(--er)}nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--li);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:170px;min-height:58px;border:0;background:none;color:var(--mu);font-size:.9em}nav .on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+textarea{width:100%;min-height:120px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li);border-radius:10px;padding:10px}
+label.ck{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--li)}label.ck input{width:24px;height:24px;flex:none;margin:0}
+.tb{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;min-width:100%;font-size:.88em}th{background:color-mix(in srgb,var(--ac) 14%,var(--card));text-align:left}td,th{border:1px solid var(--li);padding:6px 8px;vertical-align:top;min-width:84px}
+.aula ul,.aula ol{padding-left:20px}.aula li{margin:.45em 0}.rel{position:sticky;top:0;background:var(--bg);padding:8px 0;font-weight:700;z-index:1;display:flex;justify-content:space-between}
+</style></head><body><main id="a"><p>Carregando…</p></main><nav id="n" hidden></nav>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),h=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+const DIA=864e5,K="estudo.st1";let D,T={},Q={},S,ses,inst,tick;
+const ler=k=>{try{return localStorage.getItem(k)}catch(e){return null}},gravar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+try{S=JSON.parse(ler(K))}catch(e){}S=Object.assign({dias:{},r:{},sims:[],sim:null},S);
+const salvar=()=>gravar(K,JSON.stringify(S));
+const iso=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const data=s=>new Date(s+"T12:00"),ddmm=s=>data(s).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit"});
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Revisão: errou volta em 1 dia; cada acerto seguinte empurra para 3 e 7 dias; no terceiro acerto sai da fila. */
+function proxima(r,ok,agora){const e=[1,3,7];if(!ok)return{...r,ok:0,ts:agora,fase:0,due:agora+DIA*e[0],n:(r?.n||0)+1};
+  if(r?.fase==null)return{...r,ok:1,ts:agora,n:(r?.n||0)+1};const f=r.fase+1;return f>2?{ok:1,ts:agora,n:r.n+1}:{...r,ok:1,ts:agora,fase:f,due:agora+DIA*e[f],n:r.n+1}}
+const reg=(id,ok)=>{S.r[id]=proxima(S.r[id],ok,Date.now());salvar()};
+const fimHoje=()=>{const d=new Date();d.setHours(23,59,59,999);return+d};
+const fila=()=>Object.keys(S.r).filter(i=>Q[i]&&S.r[i].fase!=null).sort((a,b)=>S.r[a].due-S.r[b].due),vencidas=()=>fila().filter(i=>S.r[i].due<=fimHoje());
+const doTema=t=>[...t.q,...t.d].map(q=>q.id);
+function ir(v,x,sub){history.pushState({v,x},"");tela(v,x)}
+addEventListener("popstate",e=>{const s=e.state||{v:"hoje"};if(s.v==="quiz"&&!ses)return tela("hoje");tela(s.v,s.x)});
+function tela(v,x){clearInterval(tick);$("a").innerHTML=V[v](x);$("n").hidden=v==="quiz"||v==="sim";
+  const ab=[["hoje","Hoje"],["temas","Temas"],["erros","Erros"],["simulado","Simulado"]],at={dia:"hoje",dias:"hoje",aula:"temas",resultado:"simulado"}[v]||v,n=vencidas().length;
+  $("n").innerHTML=ab.map(([k,t])=>`<button data-ir="${k}" class="${k===at?"on":""}" ${k===at?'aria-current="page"':""}>${t}${k==="erros"&&n?` (${n})`:""}</button>`).join("");scrollTo(0,0);if(v==="sim")relogio()}
+const btn=(t,ds,c="")=>`<button class="b ${c}" ${ds}>${t}</button>`;
+function cartaoDia(d){const hj=iso();let s=`<div class="card"><p>${h(d.t.replace(/§(\d+)/g,"tema $1"))}</p>`+(d.min?`<p class="mu">Cerca de ${d.min} minutos</p>`:"")+`</div>`;
+  if(d.aq)s+=`<h2>1. Aquecimento (10 min)</h2><p>Escreva de memória as tabelas de: <b>${h(d.aq.replace(/§(\d+)/g,"tema $1"))}</b>. Depois confira em Temas.</p>`;
+  if(d.b.length)s+=`<h2>${d.v===1?"Estudar":"Responder de memória e só depois conferir"}</h2>`+d.b.map(k=>{const t=T[k],n=doTema(t).length,f=doTema(t).filter(i=>S.r[i]).length;
+    return btn(h(t.t)+`<small>${k==="V"?"Lista para reler":n?`${f} de ${n} questões respondidas`:"Resumo pronto; questões em breve"}</small>`,`data-ir="aula" data-x="${k}"`)}).join("");
+  if(d.b.length>1){const n=d.b.flatMap(k=>doTema(T[k])).length;if(n)s+=btn(`Questões misturadas destes temas`,`data-ac="mist" data-x="${d.b.join(" ")}"`,"p")}
+  if(d.err)s+=btn("Abrir meus erros",'data-ir="erros"',"p");if(d.sim)s+=btn("Ir para o simulado",'data-ir="simulado"',"p");
+  if(d.p)s+=`<h2>Pergunta do dia</h2><div class="card"><p>${h(d.p)}</p><p class="mu">Responda em voz alta ou no papel, sem olhar.</p></div>`;
+  if(d.min)s+=btn(S.dias[d.d]?"✓ Feito. Tocar para desmarcar":"Marcar o dia como feito",`data-ac="feito" data-x="${d.d}"`,S.dias[d.d]?"":"p");return s}
+const V={
+hoje(){const hj=iso(),d=D.dias.find(x=>x.d===hj),fim=D.dias[D.dias.length-1].d,f=Math.round((data(fim)-data(hj))/DIA),at=D.dias.filter(x=>x.d<hj&&x.min&&!S.dias[x.d]).length,v=vencidas().length;
+  let s=`<p class="mu">${f>0?`Faltam ${f} dias para a prova`:f===0?"A prova é hoje, às 14h. Boa prova!":"A prova já passou"}</p><h1>${h(ddmm(hj))}</h1>`;
+  if(inst)s+=btn("Instalar no celular",'data-ac="inst"',"p");
+  if(v)s+=btn(`Revisar ${v} ${v>1?"questões que voltaram":"questão que voltou"} hoje`,'data-ac="rev"');
+  s+=d?cartaoDia(d):`<div class="card">Não há tarefa para hoje no cronograma.</div>`;
+  return s+btn(`Ver cronograma completo${at?`<small>${at} ${at>1?"dias anteriores":"dia anterior"} sem marcar</small>`:""}`,'data-ir="dias"')},
+dias(){const hj=iso();return`<h1>Cronograma</h1>`+D.dias.map(d=>btn(`${S.dias[d.d]?"✓ ":""}${h(ddmm(d.d))}${d.d===hj?" (hoje)":""}<small>${h(d.t.replace(/§(\d+)/g,"tema $1"))}</small>`,`data-ir="dia" data-x="${d.d}"`,d.d===hj?"sel":"")).join("")},
+dia(x){const d=D.dias.find(y=>y.d===x);return`<h1>${h(ddmm(x))}</h1>`+cartaoDia(d)},
+temas(){return`<h1>Temas</h1>`+D.temas.map(t=>{const n=doTema(t),f=n.filter(i=>S.r[i]),a=f.filter(i=>S.r[i].ok).length;return btn(`${/\d/.test(t.id)?t.id.replace(/[ab]/,"")+". ":""}${h(t.t)}<small>${n.length?`${f.length} de ${n.length} respondidas${f.length?`, ${a} certas na última vez`:""}`:"Resumo"}</small>`,`data-ir="aula" data-x="${t.id}"`)}).join("")},
+aula(k){const t=T[k],n=t.q.length,m=t.d.length;return`<h1>${h(t.t)}</h1><div class="aula">${t.e?`<h2>Entenda a lógica</h2>${t.e}<h2>O que decorar</h2>`:""}${t.r}</div>`+
+  (n?btn(`Fazer as questões<br><span style="font-weight:400">${n} objetivas e ${m} dissertativas</span>`,`data-ac="tema" data-x="${k}"`,"p"):k==="V"||k==="C"?"":`<p class="mu">As questões deste tema ainda não foram publicadas.</p>`)},
+erros(){const v=vencidas(),f=fila();return`<h1>Meus erros</h1><p class="mu">O que você erra volta no dia seguinte, depois em 3 e em 7 dias. Acertando as três vezes, sai da lista.</p>`+
+  (v.length?btn(`Revisar as ${v.length} de hoje`,'data-ac="rev"',"p"):`<div class="card">Nada para revisar hoje.</div>`)+(f.length>v.length?btn(`Treinar todas as ${f.length} agora`,'data-ac="todas"'):"")+
+  (f.length?btn("Enviar lista dos meus erros",'data-ac="env"')+`<div id="env"></div><h2>Na lista</h2>`+f.map(i=>`<div class="card"><p>${h(Q[i].q)}</p><p class="mu">${h(T[Q[i].t].t)} · volta em ${new Date(S.r[i].due).toLocaleDateString("pt-BR")}</p></div>`).join(""):"")},
+simulado(){let s=`<h1>Simulado</h1><p>60 minutos no relógio, com 15 objetivas e 3 dissertativas dos temas que já passaram no cronograma. A correção aparece só no fim.</p><p class="mu">A quantidade real de questões da prova não foi divulgada; esta é uma aproximação.</p>`;
+  s+=S.sim?btn("Continuar simulado em andamento",'data-ir="sim"',"p"):btn("Começar simulado",'data-ac="simi"',"p");
+  if(S.sims.length)s+=`<h2>Anteriores</h2>`+S.sims.slice().reverse().map(x=>`<div class="card">${new Date(x.ts).toLocaleDateString("pt-BR")}: <b>${x.a} de ${x.n}</b> objetivas${x.dt!=null?`, <b>${x.dt}%</b> das dissertativas`:""}</div>`).join("");return s},
+sim(){const m=S.sim;if(!m)return V.simulado();const i=m.i,q=Q[m.ids[i]],u=i===m.ids.length-1,resp=m.ids.filter(k=>m.r[k]!=null&&m.r[k]!=="").length;
+  return`<div class="rel"><span>${i+1} de ${m.ids.length}</span><span id="rel" role="timer"></span></div><div class="card"><p><b>${h(q.q)}</b></p>`+
+  (q.o?q.o.map((o,j)=>btn(`${"ABCD"[j]}) ${h(o)}`,`data-ac="sr" data-x="${j}" aria-pressed="${m.r[q.id]===j}"`,m.r[q.id]===j?"sel":"")).join(""):`<textarea id="tx" aria-label="Sua resposta" placeholder="Escreva sua resposta">${h(m.r[q.id]||"")}</textarea>`)+
+  `</div><div class="two">${btn("Anterior",`data-ac="sa" ${i?"":"disabled"}`)}${btn("Próxima",`data-ac="sp" ${u?"disabled":""}`,u?"":"p")}</div><p class="mu">${resp} respondidas. Em branco vale zero.</p>${btn("Entregar",'data-ac="fim"',u?"p":"")}${btn("Sair e continuar depois (o relógio não para)",'data-ir="simulado"',"l")}`},
+resultado(){const m=ses;if(!m)return V.simulado();const o=m.ids.filter(i=>Q[i].o),d=m.ids.filter(i=>Q[i].r),a=o.filter(i=>m.r[i]===Q[i].g).length;
+  return`<h1>${a} de ${o.length} objetivas</h1>`+(d.length?`<h2>Corrija suas dissertativas</h2><p class="mu">Marque só o que você realmente escreveu.</p>`+d.map(i=>`<div class="card" data-d="${i}"><p><b>${h(Q[i].q)}</b></p><p>${m.r[i]?h(m.r[i]).replace(/\n/g,"<br>"):"<i>Em branco</i>"}</p>${Q[i].r.map(r=>`<label class="ck"><input type="checkbox"><span>${h(r)}</span></label>`).join("")}</div>`).join("")+btn("Salvar correção",'data-ac="cor"',"p"):"")+
+  `<h2>Objetivas</h2>`+o.map(i=>{const q=Q[i],ok=m.r[i]===q.g;return`<div class="card"><p><b>${h(q.q)}</b></p>${ok?"":`<p class="er">Sua resposta: ${m.r[i]!=null?h(q.o[m.r[i]]):"em branco"}</p>`}<p class="ok">Certa: ${h(q.o[q.g])}</p><p>${h(q.c)}</p></div>`}).join("")},
+quiz(){const q=Q[ses.ids[ses.i]];if(!q)return`<h1>Terminou</h1><div class="card"><p>Você acertou <b>${ses.a} de ${ses.ids.length}</b>.</p>${ses.a<ses.ids.length?"<p>As que você errou voltam amanhã na aba Erros.</p>":""}</div>`+btn("Voltar",'data-ac="sair"',"p");
+  return`<div class="rel"><span>${ses.i+1} de ${ses.ids.length}</span><span class="mu">${h(T[q.t].t)}</span></div><div class="card"><p><b>${h(q.q)}</b></p>`+
+  (q.o?`<div id="op">${q.o.map((o,j)=>btn(`${"ABCD"[j]}) ${h(o)}`,`data-ac="r" data-x="${j}"`)).join("")}</div>`:`<textarea id="tx" aria-label="Sua resposta" placeholder="Escreva aqui ou no papel"></textarea><div id="op">${btn("Ver resposta-modelo",'data-ac="mod"',"p")}</div>`)+`<div id="out" aria-live="polite"></div></div>`+btn("Sair",'data-ac="sair"',"l")}
+};
+function comecar(ids){if(!ids.length)return;ses={ids,i:0,a:0};ir("quiz")}
+function seguinte(ok){reg(ses.ids[ses.i],ok);if(ok)ses.a++;ses.i++}
+function relogio(){const f=()=>{const e=$("rel");if(!S.sim||!e)return;const r=Math.max(0,S.sim.fim-Date.now());e.textContent=String(r/6e4|0).padStart(2,"0")+":"+String((r/1e3|0)%60).padStart(2,"0");if(!r)entregar()};f();tick=setInterval(f,1000)}
+function guardaTx(){const e=$("tx");if(e&&S.sim&&history.state?.v==="sim"){S.sim.r[S.sim.ids[S.sim.i]]=e.value.trim();salvar()}}
+function entregar(){guardaTx();clearInterval(tick);const m=S.sim;ses=m;const o=m.ids.filter(i=>Q[i].o);o.forEach(i=>reg(i,m.r[i]===Q[i].g));
+  m.k=S.sims.length;S.sims.push({ts:Date.now(),a:o.filter(i=>m.r[i]===Q[i].g).length,n:o.length});S.sim=null;salvar();history.replaceState({v:"resultado"},"");tela("resultado")}
+const A={
+feito(x){S.dias[x]?delete S.dias[x]:S.dias[x]=1;salvar();const s=history.state||{v:"hoje"},y=scrollY;tela(s.v,s.x);scrollTo(0,y)},
+tema(x){comecar(doTema(T[x]))},mist(x){comecar(mix(x.split(" ").flatMap(k=>doTema(T[k]))).slice(0,20))},rev(){comecar(vencidas())},todas(){comecar(mix(fila()))},
+r(x){const q=Q[ses.ids[ses.i]],ok=+x===q.g;document.querySelectorAll("#op .b").forEach((b,j)=>{b.disabled=true;if(j===q.g)b.classList.add("certa");else if(j===+x)b.classList.add("errada")});
+  seguinte(ok);$("out").innerHTML=`<p class="${ok?"ok":"er"}"><b>${ok?"Certo":`Errado. A certa é a ${"ABCD"[q.g]}`}</b></p><p>${h(q.c)}</p>`+btn("Continuar",'data-ac="px"',"p")},
+px(){tela("quiz")},
+mod(){const q=Q[ses.ids[ses.i]];$("op").innerHTML="";$("out").innerHTML=`<p><b>Marque o que você respondeu:</b></p>${q.r.map(r=>`<label class="ck"><input type="checkbox"><span>${h(r)}</span></label>`).join("")}`+btn("Salvar e continuar",'data-ac="av"',"p")},
+av(){const c=[...document.querySelectorAll("#out input")];seguinte(c.filter(x=>x.checked).length/c.length>=.7);tela("quiz")},
+sair(){ses=null;history.back()},
+simi(){const hj=iso(),b=new Set(D.dias.filter(d=>d.d<=hj&&d.v===1).flatMap(d=>d.b)),t=D.temas.filter(x=>b.has(x.id)&&x.q.length),er=new Set(fila());let u=t.length?t:D.temas.filter(x=>x.q.length);
+  const pega=(l,n)=>{const e=mix(l.filter(i=>er.has(i))).slice(0,Math.ceil(n/3));return mix([...e,...mix(l.filter(i=>!e.includes(i))).slice(0,n-e.length)])};
+  S.sim={ids:[...pega(u.flatMap(x=>x.q.map(q=>q.id)),15),...pega(u.flatMap(x=>x.d.map(q=>q.id)),3)],i:0,r:{},fim:Date.now()+36e5};salvar();ir("sim")},
+sr(x){S.sim.r[S.sim.ids[S.sim.i]]=+x;salvar();tela("sim")},sa(){guardaTx();S.sim.i--;salvar();tela("sim")},sp(){guardaTx();S.sim.i++;salvar();tela("sim")},
+fim(x,b){if(b.dataset.c)return entregar();b.dataset.c=1;b.textContent="Toque de novo para entregar";setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent="Entregar"}},4000)},
+cor(x,b){let s=0,n=0;document.querySelectorAll("[data-d]").forEach(c=>{const i=[...c.querySelectorAll("input")],p=i.filter(y=>y.checked).length/i.length;reg(c.dataset.d,p>=.7);s+=p;n++});S.sims[ses.k].dt=Math.round(s/n*100);salvar();b.disabled=true;b.textContent=`Salvo: ${S.sims[ses.k].dt}% das dissertativas`},
+async env(){const t="Questões que errei:\n"+fila().map(i=>`- [${T[Q[i].t].t}] ${Q[i].q}`).join("\n");if(navigator.share)try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);$("env").innerHTML='<p class="ok">Lista copiada. Cole na conversa.</p>'}catch(e){$("env").innerHTML=`<textarea readonly>${h(t)}</textarea>`}},
+async inst(){const e=inst;inst=null;e.prompt();await e.userChoice;if((history.state?.v||"hoje")==="hoje")tela("hoje")},
+chave(){const m=$("ck").value.match(/k=([\w-]{22})/);if(m){gravar("estudo.k",m[1]);abrir(m[1])}else $("ce").textContent="Esse link está incompleto. Copie o link inteiro, até o final."}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.ir){guardaTx();ir(b.dataset.ir,b.dataset.x)}else if(b.dataset.ac)A[b.dataset.ac](b.dataset.x,b)});
+document.addEventListener("input",e=>{if(e.target.id==="tx")guardaTx()});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=e;if(D&&(history.state?.v||"hoje")==="hoje")tela("hoje")});
+const pede=m=>{$("a").innerHTML=`<h1>Abra pelo link completo</h1><p>${m}</p><textarea id="ck" aria-label="Link completo" placeholder="Cole aqui o link que você recebeu"></textarea><p id="ce" class="er" role="alert"></p>${btn("Abrir",'data-ac="chave"',"p")}`};
+async function abrir(k){let buf;try{const r=await fetch("d.bin");if(!r.ok)throw 0;buf=await r.arrayBuffer()}catch(e){$("a").innerHTML="<p>Não consegui carregar. Confira a internet e abra de novo.</p>";return}
+  try{const c=await crypto.subtle.importKey("raw",Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0)),"AES-GCM",false,["decrypt"]);
+    D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},c,buf.slice(12))))}catch(e){return pede("O link usado não abre este conteúdo.")}
+  gravar("estudo.k",k);D.temas.forEach(t=>{T[t.id]=t;[...t.q,...t.d].forEach(q=>{q.t=t.id;Q[q.id]=q})});
+  if(S.sim&&S.sim.ids.some(i=>!Q[i]))S.sim=null;history.replaceState({v:"hoje"},"",location.pathname);tela("hoje")}
+{const m=location.hash.match(/k=([\w-]{22})/),k=m?m[1]:ler("estudo.k");k?abrir(k):pede("O conteúdo só abre com o link inteiro que você recebeu.")}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");navigator.storage?.persist?.();
+</script></body></html>
